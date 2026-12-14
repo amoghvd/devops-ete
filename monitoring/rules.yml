@@ -1,0 +1,8 @@
+groups:
+  - name: pets
+    rules:
+      - alert: PetsUnavailable
+        expr: probe_success{job="availability"} == 0 or up{job="pets"} == 0
+        for: 20s
+        labels: {severity: critical}
+        annotations: {summary: "Pets service is unavailable"}

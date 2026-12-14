@@ -1,0 +1,5 @@
+apiVersion: 1
+providers:
+  - name: Pets
+    type: file
+    options: {path: /var/lib/grafana/pets}

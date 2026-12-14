@@ -1,0 +1,10 @@
+route:
+  receiver: operations
+  group_by: [alertname]
+  group_wait: 3s
+  group_interval: 10s
+receivers:
+  - name: operations
+    webhook_configs:
+      - url: http://inbox:8080/
+        send_resolved: true

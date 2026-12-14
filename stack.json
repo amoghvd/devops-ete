@@ -1,0 +1,349 @@
+{
+  "apiVersion": "v1",
+  "kind": "List",
+  "items": [
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "prom"
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "component": "prom"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "component": "prom"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "name": "prom",
+                "image": "prom/prometheus:v2.55.1",
+                "ports": [
+                  {
+                    "containerPort": 9090
+                  }
+                ],
+                "volumeMounts": [
+                  {
+                    "name": "config",
+                    "mountPath": "/etc/prometheus/prometheus.yml",
+                    "subPath": "prometheus.yml"
+                  },
+                  {
+                    "name": "config",
+                    "mountPath": "/etc/prometheus/rules.yml",
+                    "subPath": "rules.yml"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "name": "config",
+                "configMap": {
+                  "name": "observability"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "prom"
+      },
+      "spec": {
+        "selector": {
+          "component": "prom"
+        },
+        "ports": [
+          {
+            "port": 9090
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "alerts"
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "component": "alerts"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "component": "alerts"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "name": "alerts",
+                "image": "prom/alertmanager:v0.27.0",
+                "ports": [
+                  {
+                    "containerPort": 9093
+                  }
+                ],
+                "volumeMounts": [
+                  {
+                    "name": "config",
+                    "mountPath": "/etc/alertmanager/alertmanager.yml",
+                    "subPath": "alertmanager.yml"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "name": "config",
+                "configMap": {
+                  "name": "observability"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "alerts"
+      },
+      "spec": {
+        "selector": {
+          "component": "alerts"
+        },
+        "ports": [
+          {
+            "port": 9093
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "probe"
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "component": "probe"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "component": "probe"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "name": "probe",
+                "image": "prom/blackbox-exporter:v0.25.0",
+                "ports": [
+                  {
+                    "containerPort": 9115
+                  }
+                ],
+                "volumeMounts": []
+              }
+            ],
+            "volumes": [
+              {
+                "name": "config",
+                "configMap": {
+                  "name": "observability"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "probe"
+      },
+      "spec": {
+        "selector": {
+          "component": "probe"
+        },
+        "ports": [
+          {
+            "port": 9115
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "grafana"
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "component": "grafana"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "component": "grafana"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "name": "grafana",
+                "image": "grafana/grafana:11.4.0",
+                "ports": [
+                  {
+                    "containerPort": 3000
+                  }
+                ],
+                "volumeMounts": [
+                  {
+                    "name": "config",
+                    "mountPath": "/etc/grafana/provisioning/datasources/source.yaml",
+                    "subPath": "source.yaml"
+                  },
+                  {
+                    "name": "config",
+                    "mountPath": "/etc/grafana/provisioning/dashboards/provider.yaml",
+                    "subPath": "provider.yaml"
+                  },
+                  {
+                    "name": "config",
+                    "mountPath": "/var/lib/grafana/pets/dashboard.json",
+                    "subPath": "dashboard.json"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "name": "config",
+                "configMap": {
+                  "name": "observability"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "grafana"
+      },
+      "spec": {
+        "selector": {
+          "component": "grafana"
+        },
+        "ports": [
+          {
+            "port": 3000
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "inbox"
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "component": "inbox"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "component": "inbox"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "name": "inbox",
+                "image": "node:22-alpine",
+                "command": [
+                  "node",
+                  "-e",
+                  "require('http').createServer((q,r)=>{q.on('data',d=>process.stdout.write(d));q.on('end',()=>{console.log();r.end('ok')})}).listen(8080)"
+                ],
+                "ports": [
+                  {
+                    "containerPort": 8080
+                  }
+                ],
+                "volumeMounts": []
+              }
+            ],
+            "volumes": [
+              {
+                "name": "config",
+                "configMap": {
+                  "name": "observability"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "inbox"
+      },
+      "spec": {
+        "selector": {
+          "component": "inbox"
+        },
+        "ports": [
+          {
+            "port": 8080
+          }
+        ]
+      }
+    }
+  ]
+}
