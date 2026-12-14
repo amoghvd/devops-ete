@@ -16,11 +16,23 @@ jobs:
       - run: docker build --build-arg VERSION="$GITHUB_SHA" -t pets:test .
       - name: Compose integration
         run: |
+          wait_for_web() {
+            for attempt in {1..45}; do
+              if curl -fsS --max-time 3 http://127.0.0.1:3000/health | grep -q '^ok '; then
+                return 0
+              fi
+              sleep 2
+            done
+            docker compose ps -a
+            docker compose logs --tail=50 web
+            return 1
+          }
           docker compose up -d --build
-          curl -fsS --retry 10 --retry-connrefused localhost:3000/health
-          curl -fsS -X POST localhost:3000/vote/cats
+          wait_for_web
+          test "$(curl -sS -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:3000/vote/cats)" = 303
           docker compose restart web
-          curl -fsS --retry 10 --retry-connrefused localhost:3000/ | grep 'Vote cats<br>1 votes'
+          wait_for_web
+          curl -fsS http://127.0.0.1:3000/ | grep 'Vote cats<br>1 votes'
           docker compose ps
   publish-deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
