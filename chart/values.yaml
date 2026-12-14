@@ -1,0 +1,3 @@
+replicas: 2
+image: pets:v2
+title: Cats vs Dogs

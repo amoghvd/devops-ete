@@ -1,0 +1,24 @@
+services:
+  web:
+    build: .
+    image: ${IMAGE:-pets:local}
+    environment:
+      MONGO_URL: mongodb://mongo:27017/pets
+    ports: ["127.0.0.1:3000:3000"]
+    networks: [pets]
+    depends_on:
+      mongo:
+        condition: service_healthy
+  mongo:
+    image: mongo:7
+    networks: [pets]
+    volumes: ["votes:/data/db"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 25
+networks:
+  pets: {}
+volumes:
+  votes: {}

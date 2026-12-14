@@ -1,0 +1,1 @@
+{"name":"cats-dogs","version":"1.0.0","private":true,"scripts":{"build":"node --check app.js","test":"node test.js","start":"node app.js"},"dependencies":{"mongodb":"6.13.0"}}

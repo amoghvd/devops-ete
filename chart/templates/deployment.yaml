@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: pets}
+spec:
+  replicas: {{ .Values.replicas }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  selector:
+    matchLabels: {app: pets}
+  template:
+    metadata:
+      annotations:
+        title: {{ .Values.title | quote }}
+      labels: {app: pets}
+    spec:
+      containers:
+        - name: web
+          image: {{ .Values.image | quote }}
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 3000}]
+          resources:
+            requests: {cpu: 100m, memory: 96Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          readinessProbe:
+            httpGet: {path: /health, port: 3000}
+            periodSeconds: 3
+          envFrom:
+            - configMapRef: {name: pets-settings}
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: pets-db, key: password}
